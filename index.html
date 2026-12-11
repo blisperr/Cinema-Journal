@@ -277,15 +277,16 @@ dialog form[method=dialog]>button{width:100%}
 }
 @media(hover:none){html{-webkit-tap-highlight-color:transparent}}
 @media(pointer:coarse){button,.btn,summary,.hb{touch-action:manipulation}}
+.tl{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}.tl svg{width:1rem;height:1rem;color:var(--mut);transition:color .2s}.tl:hover svg{color:var(--acc)}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
 <main id="app"></main>
 <dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
 <dialog id="dlg"><h2 style="border:0;margin-top:0">Settings</h2>
-<label>TMDB API key<br><input id="key" type="password" size="38" autocomplete="off"></label>
-<p class="m">Kept only in this browser. A free key is available from your TMDB account under API settings (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
-<h3>Servers</h3><p class="m">Sets the sites for the Server 1 and Server 2 buttons on a title's page. Hovering a button previews the page; clicking it opens the page in a new tab. Leave a movie or series URL empty to hide that button for that type. Some sites refuse to appear in a preview.</p><div id="oil"></div>
+<label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
+<p class="m">Kept only in this browser. A free key is available from your TMDB account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
+<h3>Servers (optional)</h3><p class="m">Sets the sites for the Server 1 and Server 2 buttons on a title's page. Hovering a button previews the page; clicking it opens the page in a new tab. Leave a movie or series URL empty to hide that button for that type. Some sites refuse to appear in a preview.</p><div id="oil"></div>
 <p class="m"><b>Placeholders</b><br><code>$ID</code> IMDb ID without "tt" (tt0120903 becomes 0120903)<br><code>$TITLE</code> title as a lowercase, hyphenated slug (the-avengers)<br><code>$YEAR</code> release year<br><code>$Season</code> and <code>$Episode</code> series only: the next episode to watch, or the last one once finished</p>
 <p class="acts"><button data-a="export">Export library</button><label class="btn">Import library<input id="imp" type="file" accept=".json" hidden></label></p>
 <h3>About</h3><p class="m ab">Metadata and images come from TMDB through a replaceable provider; this product uses the TMDB API but is not endorsed or certified by TMDB. IMDb IDs are kept wherever the provider supplies them.</p>
@@ -312,6 +313,7 @@ const db=new Promise((ok,no)=>{const r=indexedDB.open('cinema-journal',1);r.onup
 const tx=async(m,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('titles',m),q=f(t.objectStore('titles'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
 const save=async t=>{lib.set(t.id,t);try{await tx('readwrite',s=>s.put(t))}catch(e){toast('Could not save: '+e.message)}};
 const drop=async id=>{lib.delete(id);await tx('readwrite',s=>s.delete(id))};
+
 
 /* Metadata providers. Interface: search(q,signal) -> [{id,type,title,year,poster,rating,synopsis}], load(id) -> full title record. */
 /* Request gate: spaces TMDB calls at least 50 ms apart (max ~20 per second, about half of TMDB's allowance). */
@@ -529,12 +531,12 @@ async function cuAct(a,b){const d=b.dataset,c=cur.get(cuId());
  if(!c)return;
  if(a=='gfold'){const m=pf('cuc'),k=d.k;if(m[k])delete m[k];else m[k]=1;SV('prefs',P);const sh=!!m[k];b.closest('.cug').classList.toggle('shut',sh);b.setAttribute('aria-expanded',!sh);b.title=sh?'Expand group':'Collapse group';foldSync();return}
  if(a=='fall'){const m=pf('cuc'),sh=d.v=='shut';document.querySelectorAll('.cuw .cug').forEach(g=>{const k=c.id+'|'+g.dataset.uk;if(sh)m[k]=1;else delete m[k];g.classList.toggle('shut',sh);const f=g.querySelector('.cfd');f.setAttribute('aria-expanded',!sh);f.title=sh?'Expand group':'Collapse group'});SV('prefs',P);foldSync();return}
- if(a=='jump')return cuJump(true);
+ if(a=='jump')return cuJump(true,false,true);
  if(a=='out'){c.items=c.items.filter(x=>x!=d.k);await csave(c);return render()}
  if(a=='order'){const m=d.v=='custom'?'custom':'year';if((c.order=='custom'?'custom':'year')==m)return;if(m=='custom')c.items=cunits(c).map(u=>u.id);c.order=m;await csave(c);return render()}
  if(a=='del'&&confirm('Delete the curation "'+c.title+'"? Your films and series stay in your library.')){await cdrop(c.id);location.hash='#/curations'}}
 /* Open on the first unwatched row (falls back to the last watched one when everything is done). If that row sits in a collapsed group, land on the group's header. */
-function cuJump(sm,nf){let el=$('.cuw [data-up]')||$('.cuw [data-last]');if(!el)return;if(!el.offsetParent)el=el.closest('.cug')?.querySelector('.cuh')||el;
+function cuJump(sm,nf,ex){let el=$('.cuw [data-up]')||$('.cuw [data-last]');if(!el)return;if(ex){const g=el.closest('.cug');if(g&&g.classList.contains('shut'))g.querySelector('.cfd')?.click()}if(!el.offsetParent)el=el.closest('.cug')?.querySelector('.cuh')||el;
  const off=($('header').offsetHeight||0)+($('.cus')?.offsetHeight||0)+12,y=Math.max(0,el.getBoundingClientRect().top+scrollY-off);
  scrollTo({top:y,behavior:sm&&!RM.matches?'smooth':'auto'});
  if(!nf&&!RM.matches)el.animate([{background:'color-mix(in srgb,var(--acc) 16%,transparent)'},{background:'transparent'}],{duration:1400,easing:'ease-out'})}
