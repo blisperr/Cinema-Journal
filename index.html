@@ -358,7 +358,9 @@ async function okKey(el){const k=el.value.trim();delete el.dataset.bad;el.setCus
 document.addEventListener('input',e=>{if(e.target.id=='key'){delete e.target.dataset.bad;e.target.setCustomValidity('')}});
 document.getElementById('dlg')?.addEventListener('close',()=>{const e=document.getElementById('key');if(!e)return;const v=e.value.trim();if(e.dataset.bad)return dropKey('Invalid TMDB key removed.');if(v!==LS('key',''))okKey(e)});
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
-let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(!e.matches(':popover-open'))e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
+/* Top-layer order is last-shown-on-top: re-show the toast whenever a modal opens so it is never covered by it. */
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const e=document.getElementById('toast');try{if(e&&e.matches(':popover-open')){e.hidePopover();e.showPopover()}}catch{}}}
+let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
 
 /* Storage: IndexedDB, one record per title (episodes and watched dates live inside it). */
 const db=new Promise((ok,no)=>{const r=indexedDB.open('cinema-journal',1);r.onupgradeneeded=()=>r.result.createObjectStore('titles',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
