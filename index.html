@@ -354,7 +354,7 @@ async function okKey(el){const k=el.value.trim();delete el.dataset.bad;el.setCus
  if(!/^[a-f0-9]{32}$/i.test(k)&&!/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k))return badKey(el,'That is not a valid TMDB key. Fix it, or clear the field.');
  try{const u=new URL('https://api.themoviedb.org/3/authentication'),h={};if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k);
   const r=await fetch(u,{headers:h});if(r.status==401)return badKey(el,'TMDB rejected this key. Fix it, or clear the field.')}catch{}
- if(el.value.trim()==k)SV('key',k)}
+ if(el.value.trim()==k){const was=LS('key','')==k;SV('key',k);if(!was)toast('TMDB key added. You are now using your own key.')}}
 document.addEventListener('input',e=>{if(e.target.id=='key'){delete e.target.dataset.bad;e.target.setCustomValidity('')}});
 document.getElementById('dlg')?.addEventListener('close',()=>{const e=document.getElementById('key');if(!e)return;const v=e.value.trim();if(e.dataset.bad)return dropKey('Invalid TMDB key removed.');if(v!==LS('key',''))okKey(e)});
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
