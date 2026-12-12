@@ -43,7 +43,9 @@ details{border-bottom:1px solid var(--ln)}summary{cursor:pointer;padding:.9rem 0
 .res{display:grid;grid-template-columns:64px 1fr auto;gap:1.2rem;padding:1rem 0;border-bottom:1px solid var(--ln);align-items:start}.res .p{box-shadow:none}.res p{margin:.3rem 0 0;font-size:.95rem}
 .fc{display:grid;grid-template-columns:48px 1fr auto;gap:1.1rem;padding:.9rem 0;border-bottom:1px solid var(--ln);align-items:center;list-style:none}.fc .p{aspect-ratio:3/4;box-shadow:none}.fc .big{font-size:2rem}.fc .m{margin:0}
 .bars{display:grid;grid-template-columns:5rem 1fr 2rem;gap:.5rem 1rem;align-items:center;max-width:640px}.stat{display:flex;gap:3rem;flex-wrap:wrap}.stat .big{font-size:2.2rem;margin:0}
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-width:520px;padding:1.6rem}dialog::backdrop{background:#0008}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-width:520px;padding:1.6rem}dialog::backdrop{background:#0008}dialog,dialog *{overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(dialog:modal){overflow:hidden}
+code{font:.8rem/1.4 ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-style:normal;color:var(--acc);background:var(--pap);border:1px solid var(--ln);border-radius:3px;padding:.05em .4em;white-space:nowrap}
+.ph{display:grid;grid-template-columns:max-content 1fr;gap:.45rem .9rem;align-items:baseline;margin:.5rem 0 0;font-size:.92rem;color:var(--mut)}.ph dt,.ph dd{margin:0}.ph dd{font-style:italic}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,2rem);background:var(--ink);color:var(--bg);padding:.5rem 1.2rem;border-radius:2px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{top:auto;right:auto;margin:0;border:0;overflow:visible;height:auto}
 
@@ -275,7 +277,7 @@ header .nvm,header .nv.shut .nvm{position:static;display:block!important;padding
 .ed>div>.acts,.ed>div>.m,.ed>div>.pr{flex:1 1 100%}
 .sb>p:has(>button){display:flex;gap:.5rem}.sb>p>button{flex:1 1 0;min-width:0}
 .wh .wr>.pri:only-child{width:100%}
-dialog form[method=dialog]>button{width:100%}
+dialog form[method=dialog]>button{width:100%}button:disabled{opacity:.45;cursor:not-allowed}.dng{color:var(--acc);border-color:var(--acc)}#udlg ul{margin:.8rem 0 1.2rem;padding-left:1.2rem}#udlg li{margin:.5rem 0}
 }
 @media(hover:none){html{-webkit-tap-highlight-color:transparent}}
 @media(pointer:coarse){button,.btn,summary,.hb{touch-action:manipulation}}
@@ -300,14 +302,14 @@ dialog form[method=dialog]>button{width:100%}
 <dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
 <dialog id="dlg"><form method="dialog" class="sdh"><h2 tabindex="-1" autofocus>Settings</h2><button class="ib" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
 <label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
-<p class="m">Kept in this browser, and synced with your library when sync is on. A free key is available from your TMDB account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
+<p class="m">Stored in this browser and synced with your library. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (v3 key or v4 token).</p>
 <div id="sysec" hidden><h3>Sync (optional)</h3><p class="m" id="syinfo"></p><p class="sycode" id="sycode" hidden></p><p class="acts" id="syacts"></p>
 <div class="syj" id="syjoin" hidden><input id="syin" type="text" placeholder="Already have a code? Enter it here" autocomplete="off" spellcheck="false" aria-label="Sync code"><button data-a="syjoin">Connect</button><button type="button" data-a="syforgot" aria-expanded="false" aria-controls="syfg">Forgot?</button></div><div class="syfg" id="syfg" hidden><textarea id="syfgt" placeholder="Tell us about your movie list and your progress. What movies or curations did you have?" aria-label="Message about your lost library"></textarea><button class="pri" type="button" data-a="syforgotsend">Send</button></div><div id="syqr"></div></div>
-<h3>Servers (optional)</h3><p class="m">Sets the sites for the Server 1 and Server 2 buttons on a title's page. Hovering a button previews the page; clicking it opens the page in a new tab. Leave a movie or series URL empty to hide that button for that type. Some sites refuse to appear in a preview.</p><div id="oil"></div>
-<p class="m"><b>Placeholders</b><br><code>$ID</code> IMDb ID without "tt" (tt0120903 becomes 0120903)<br><code>$TITLE</code> title as a lowercase, hyphenated slug (the-avengers)<br><code>$YEAR</code> release year<br><code>$Season</code> and <code>$Episode</code> series only: the next episode to watch, or the last one once finished</p>
-<p class="acts"><button data-a="export">Export library</button><label class="btn">Import library<input id="imp" type="file" accept=".json" hidden></label></p>
-<h3>About</h3><p class="m ab">Metadata and images come from TMDB through a replaceable provider; this product uses the TMDB API but is not endorsed or certified by TMDB. IMDb IDs are kept wherever the provider supplies them.</p>
-<form method="dialog"><button>Close</button></form></dialog>
+<h3>Servers (optional)</h3><p class="m">Sets the Server 1 and Server 2 buttons on a title's page. Leave a URL empty to hide its button. Some sites can't be previewed on hover.</p><div id="oil"></div>
+<h3>Placeholders</h3><dl class="ph"><dt><code>$IMDB</code></dt><dd>IMDb ID without "tt" (21357150). Write <code>tt$IMDB</code> to keep the "tt".</dd><dt><code>$TMDB</code></dt><dd>TMDB ID (1003596)</dd><dt><code>$TITLE</code></dt><dd>Title slug (avengers-doomsday)</dd><dt><code>$YEAR</code></dt><dd>Release year (2026)</dd><dt><code>$SEASON</code></dt><dd>Series only: season of the next episode to watch, or the last once finished</dd><dt><code>$EPISODE</code></dt><dd>Series only: that episode's number</dd></dl>
+<p class="acts"><button data-a="export">Export library</button><label class="btn">Import library<input id="imp" type="file" accept=".json" hidden></label><button data-a="update">What’s new?</button><button class="dng" data-a="xopen">Delete account…</button></p>
+<h3>About</h3><p class="m ab">Metadata and images come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</dialog>
 <dialog id="sydlg"><h2 style="border:0;margin-top:0">Library found in both places</h2><p class="m" id="sydm"></p>
 <div class="syc"><button data-a="symerge"><b>Merge both</b><span>Combine this browser and the cloud. If the same title differs, the newest edit wins.</span></button>
 <button data-a="sybrowser"><b>Use this browser's data</b><span>Replace the cloud library with what is in this browser.</span></button>
@@ -317,6 +319,9 @@ dialog form[method=dialog]>button{width:100%}
 <label>Group name<br><input id="gname" size="34" autocomplete="off" aria-label="Group name"></label>
 <p class="acts"><button class="pri" data-a="gcreate">Create group</button><button data-a="gcancel">Cancel</button></p></dialog>
 <dialog id="cpd" class="sd" aria-label="Add from library"><div class="sw"><div class="sh"><span class="sic" id="cpic"></span><input id="cq" type="text" placeholder="Add from your library..." autocomplete="off" spellcheck="false" aria-label="Search your library"><button class="pri" data-a="cu:pclose">Done</button></div><div class="ld"></div><div class="tabs cptb" id="cptabs"><button data-a="cu:pf" data-v="all" aria-pressed="true">All</button><button data-a="cu:pf" data-v="movie" aria-pressed="false">Films</button><button data-a="cu:pf" data-v="tv" aria-pressed="false">Series</button><button data-a="cu:pf" data-v="group" aria-pressed="false">Groups</button></div><div id="cpres"></div></div></dialog>
+<dialog id="xdlg"><h2 style="border:0;margin-top:0">Delete your account?</h2><p class="m" id="xtxt"></p><label>Type <code>DELETE</code> to confirm<br><input id="xin" type="text" autocomplete="off" spellcheck="false" aria-label="Type DELETE to confirm"></label>
+<div class="acts" style="margin-top:1rem"><button class="dng" id="xgo" data-a="xgo" disabled>Delete everything</button><button data-a="xno">Cancel</button></div></dialog>
+<dialog id="udlg"><h2 style="border:0;margin-top:0">What’s new?</h2><ul id="ulist"></ul><form method="dialog"><button>Got it</button></form></dialog>
 <dialog id="cdlg"><h2 style="border:0;margin-top:0">New curation</h2><p class="m">An ordered path through films, series and groups, made for a purpose.</p>
 <p><label>Name<br><input id="cname" size="34" autocomplete="off" aria-label="Curation name"></label></p>
 <p><label>Purpose (optional)<br><input id="cpurp" size="34" autocomplete="off" aria-label="Purpose"></label></p>
@@ -375,6 +380,7 @@ async function syOnSnap(snap){
  const ops=[],del=syDel(),first=SY.first&&!cache,seen=first?new Set():null;let ch=false,dch=false;
  for(const c of snap.docChanges()){if(c.type=='removed')continue;
   const r=c.doc.data(),id=syDec(c.doc.id);if(seen)seen.add(c.doc.id);
+  if(id=='_deleted'){syOff();toast('This library was deleted from another device. Sync is off here; your copy in this browser is untouched.');return}
   if(id=='_settings'){if(syApplySet(r,SY.force&&first))ch=true;continue}
   const loc=syItem(id),ver=loc?(loc._u||0):(del[id]||0);
   if(r.u>ver){
@@ -402,6 +408,7 @@ async function syJoin(raw,isNew){
  if(!syOk(code)){toast('That does not look like a sync code.');return}
  if(SY.code){toast(SY.code==code?'Already syncing with this code.':'Stop syncing first to use a different code.');return}
  try{toast('Connecting…');await syLoadFB();const F=SY.fb,col=F.collection(SY.db,'libraries',code,'items'),snap=await F.getDocs(col);
+  if(snap.docs.some(d=>d.id=='_deleted')){toast('That library is scheduled for deletion. Restore it from Settings in the browser that deleted it.');return}
   const rn=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x).length,ln=lib.size+cur.size;let mode='merge';
   if(!isNew&&rn&&ln){mode=await syAsk(rn,ln);if(!mode)return}else if(!ln&&rn)mode='cloud';
   if(mode=='cloud'){lib.clear();cur.clear();syDelSet({});await tx('readwrite',s=>s.clear());SY.force=true}
@@ -417,8 +424,9 @@ async function syJoin(raw,isNew){
  catch(e){toast('Could not connect: '+(e.code=='unavailable'?'you seem to be offline.':e.code=='permission-denied'?'the database rules do not allow this.':e.message))}}
 async function syJoinLink(c){if(!syOn())return;const n=syNorm(c);if(!syOk(n))return;if(SY.code){toast(SY.code==n?'This browser already syncs with that code.':'This link has a different sync code. Stop syncing in Settings to use it.');return}
  if(confirm('Connect this browser to a synced library?\n\nOnly continue if the link came from you or someone you trust.'))await syJoin(n,false)}
-function syStop(){if(!confirm('Stop syncing on this browser?\n\nYour library stays in this browser and the cloud copy stays as it is, but changes will no longer sync.'))return;
- SY.unsub&&SY.unsub();SY.unsub=null;SY.code='';SY.st='off';SY.first=false;SY.dirty.clear();for(const k of ['sync','cjdel','cjsetu'])localStorage.removeItem(k);$('#syqr').innerHTML='';syUI();toast('Sync stopped.')}
+function syOff(){
+ SY.unsub&&SY.unsub();SY.unsub=null;SY.code='';SY.st='off';SY.first=false;SY.dirty.clear();for(const k of ['sync','cjdel','cjsetu'])localStorage.removeItem(k);$('#syqr').innerHTML='';syUI();}
+function syStop(){if(!confirm('Stop syncing on this browser?\n\nYour library stays in this browser and the cloud copy stays as it is, but changes will no longer sync.'))return;syOff();toast('Sync stopped.')}
 const syCopy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Copy failed. Select the text and copy it manually.')}};
 async function syQR(){const box=$('#syqr');if(box.innerHTML){box.innerHTML='';return}const link=syLink();if(!link)return;box.textContent='Loading…';
  try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)});
@@ -431,10 +439,10 @@ function syBar(){const b=$('#syw');if(!b)return;let m='';
  $('#sywb').hidden=$('#sywx').hidden=m!='warn'}
 function syUI(){const sec=$('#sysec');if(sec)sec.hidden=!syOn();syBar();
  const i=$('#syinfo'),a=$('#syacts'),j=$('#syjoin'),c=$('#sycode');if(!i||!syOn())return;
- if(!SY.code){i.textContent='Without a sync code this library exists only in this browser: clearing browser data, or opening the app on another device, starts empty. A sync code backs it up to the cloud and keeps your phone and laptop in step. No account or email needed. Your TMDB key is synced too.';
+ if(!SY.code){i.textContent='Without a sync code this library lives only in this browser. A sync code backs it up and keeps your devices in step, with no account needed. Your TMDB key is synced too.';
   a.innerHTML='<button class="pri" data-a="sycreate">Create sync code</button>';j.hidden=false;c.hidden=true;$('#syqr').innerHTML='';return}
  const st={connecting:'Connecting…',live:'Synced.',offline:'Offline. Changes upload when you are back online.',error:'Problem: '+syErr()+'.'}[SY.st]||'';
- i.textContent=st+' Treat this code like a password: anyone who has it can read and change this library and sees your TMDB key. A copy also stays in this browser.';
+ i.textContent=st+' Treat this code like a password: anyone with it can read and change this library and sees your TMDB key.';
  c.textContent=syFmt(SY.code);c.hidden=false;j.hidden=true;$('#syfg').hidden=true;
  a.innerHTML='<button data-a="sycopy">Copy code</button>'+(syLink()?'<button data-a="sylink">Copy link</button><button data-a="syqr">Show QR</button>':'')+'<button data-a="systop">Stop syncing</button>'}
 function syForgotSend(){const ta=$('#syfgt'),t=ta.value.trim();if(!t){toast('Write a few words about your library first.');ta.focus();return}
@@ -707,13 +715,13 @@ document.addEventListener('keydown',async e=>{const gp=e.target.closest&&e.targe
 const V={watchlist,catalog:watchlist,stats,curations,c:curPage,t:detail,p:person_,g:group};
 /* Servers: user-defined URL templates (Settings). */
 const slug=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-function oiUrl(tpl,t){const x=t.type=='tv'?(nextEp(t)||lastEp(t)||epl(t)[0]):null,v={ID:(t.imdb||'').replace(/^tt/i,''),TITLE:slug(t.title),YEAR:t.year||'',SEASON:x?x.s:'',EPISODE:x?x.e.n:''},u=tpl.replace(/\$(ID|TITLE|YEAR|SEASON|EPISODE)/gi,(m,k)=>v[k.toUpperCase()]);return /^[a-z][a-z0-9+.-]*:/i.test(u)?u:'https://'+u}
+function oiUrl(tpl,t){const x=t.type=='tv'?(nextEp(t)||lastEp(t)||epl(t)[0]):null,v={IMDB:(t.imdb||'').replace(/^tt/i,''),TMDB:String(t.id).split(':')[1]||'',TITLE:slug(t.title),YEAR:t.year||'',SEASON:x?x.s:'',EPISODE:x?x.e.n:''},u=tpl.replace(/\$(IMDB|TMDB|TITLE|YEAR|SEASON|EPISODE)/gi,(m,k)=>v[k.toUpperCase()]);return /^[a-z][a-z0-9+.-]*:/i.test(u)?u:'https://'+u}
 /* Two servers, stored as [{movie,tv},{movie,tv}]; older single-provider settings (name, mfb) are converted on first use. */
-function oiSrv(){let L=LS('openin',[]);if(L.length!=2||L.some(q=>'name'in q||'mfb'in q)){const a=L[0]||{};L=[{movie:a.movie||'',tv:a.tv||''},{movie:a.mfb||'',tv:''}];SV('openin',L)}return L}
+function oiSrv(){let L=LS('openin',[]);const mg=u=>String(u||'').replace(/\$ID\b/gi,'$IMDB');if(L.some(q=>/\$ID\b/i.test((q.movie||'')+(q.tv||'')))){L=L.map(q=>({...q,movie:mg(q.movie),tv:mg(q.tv)}));SV('openin',L)}if(L.length!=2||L.some(q=>'name'in q||'mfb'in q)){const a=L[0]||{};L=[{movie:a.movie||'',tv:a.tv||''},{movie:a.mfb||'',tv:''}];SV('openin',L)}return L}
 function oiBtn(t){const tv=t.type=='tv',L=oiSrv().map((q,i)=>[i+1,tv?q.tv:q.movie]).filter(x=>x[1]);
  if(!L.length)return'<button data-a="settings" title="Add servers in Settings">Servers\u2026</button>';
  return L.map(([n,tpl])=>`<a class="btn srv" target="_blank" rel="noopener" href="${esc(oiUrl(tpl,t))}">Server ${n}</a>`).join('')}
-function oiList(){$('#oil').innerHTML=oiSrv().map((q,i)=>`<div class="oir"><b style="grid-column:1/-1">Server ${i+1}</b><label style="grid-column:1/-1">Movie URL<br><input data-oi="${i}" data-f="movie" value="${esc(q.movie)}" placeholder="Movie URL, e.g. www.example.com/movie/$ID" aria-label="Server ${i+1} movie URL" spellcheck="false"></label><label style="grid-column:1/-1">Series URL<br><input data-oi="${i}" data-f="tv" value="${esc(q.tv)}" placeholder="Series URL, e.g. www.example.com/tv/$ID/$Season/$Episode" aria-label="Server ${i+1} series URL" spellcheck="false"></label></div>`).join('')}
+function oiList(){$('#oil').innerHTML=oiSrv().map((q,i)=>`<div class="oir"><b style="grid-column:1/-1">Server ${i+1}</b><label style="grid-column:1/-1">Movie URL<br><input data-oi="${i}" data-f="movie" value="${esc(q.movie)}" placeholder="Movie URL, e.g. www.example.com/movie/$IMDB" aria-label="Server ${i+1} movie URL" spellcheck="false"></label><label style="grid-column:1/-1">Series URL<br><input data-oi="${i}" data-f="tv" value="${esc(q.tv)}" placeholder="Series URL, e.g. www.example.com/tv/$IMDB/$SEASON/$EPISODE" aria-label="Server ${i+1} series URL" spellcheck="false"></label></div>`).join('')}
 $('#dlg').addEventListener('close',()=>render());{const d=$('#dlg'),out=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};let dn;d.addEventListener('mousedown',e=>dn=out(e));d.addEventListener('click',e=>{if(dn&&out(e))d.close()})}
 document.addEventListener('click',e=>document.querySelectorAll('details.oi[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
 /* Hovering a server button previews its page in a floating frame (no clicks reach the frame); leaving removes it, which stops any playback. */
@@ -790,7 +798,9 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);return render()}
  if(a=='opensearch')return openS();
  if(a=='closesearch')return closeS();
- if(a=='export'){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cinema-journal',version:2,titles:all(),curations:[...cur.values()],settings:{tmdbKey:LS('key',''),openIn:LS('openin',[]),theme:localStorage.th||document.documentElement.dataset.t,prefs:P}},null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cinema-journal-'+T0+'.json';x.click();return URL.revokeObjectURL(u)}
+ if(a=='update')return showUpd();
+ if(a=='xopen')return xOpen();if(a=='xno')return $('#xdlg').close();if(a=='xgo')return xDelete();
+ if(a=='export')return xExport();
  if(a=='add')return add(id);
  if(a=='sec'){const c=pf('col');c[k]=!c[k];SV('prefs',P);b.setAttribute('aria-expanded',!c[k]);b.closest('section').querySelector('.sbody').hidden=!!c[k];return}
  if(a=='fold'){const A=$('#app'),y=scrollY;KEEPH=true;A.style.minHeight=A.offsetHeight+'px';OP.has(k)?OP.delete(k):OP.add(k);render();return scrollTo(0,y)}
@@ -833,7 +843,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   for(const m of groups().get(old)||[]){m.group=to;await save(m)}for(const c of cur.values()){const x=c.items.indexOf('g:'+old);if(x>=0){c.items[x]='g:'+to;c.items=[...new Set(c.items)];await csave(c)}}location.hash='#/g/'+encodeURIComponent(to);return}
  if(el.id=='key')SV('key',el.value.trim());
  if(el.dataset.oi!=null){const L=oiSrv();if(L[+el.dataset.oi]){L[+el.dataset.oi][el.dataset.f]=el.value.trim();SV('openin',L)}return}
- if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings,L=[...D.titles,...D.curations];SV('key',X.tmdbKey);SV('openin',X.openIn);document.documentElement.dataset.t=localStorage.th=X.theme;P=X.prefs;SV('prefs',P);let n=0;for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++}toast(n+' titles imported.');render()}catch{toast('That file is not a library export.')}el.value=''}});
+ if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings,L=[...D.titles,...D.curations];SV('key',X.tmdbKey);SV('openin',X.openIn);document.documentElement.dataset.t=localStorage.th=X.theme;P=X.prefs;SV('prefs',P);let n=0;for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++}toast(n+' titles imported.');render();if(D.syncCode)await xRestore(D.syncCode)}catch{toast('That file is not a library export.')}el.value=''}});
 
 /* Drag a movie onto another movie or a group to group them. Pointer based, so the lifted poster can tilt and scale. */
 let GP=[];const DR={on:false,armed:false},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),HIT='.c[data-mid],.c[data-gname]',DRG='.c[data-mid],.c[data-rid]';
@@ -903,6 +913,47 @@ $('#sic').innerHTML=ICON.search;$('[data-a=closesearch]').innerHTML=ICON.x;$('#c
 {const h=$('header'),f=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');f();addEventListener('resize',f);window.ResizeObserver&&new ResizeObserver(f).observe(h)}
 {const d=$('#sdlg');let dn;d.addEventListener('mousedown',e=>dn=e.target);d.addEventListener('click',e=>{if(e.target===d&&dn===d)d.close()});d.addEventListener('close',resetS)}
 
+/* What's new? popup. What this block does: UPD.n is a list of short notes (HTML allowed) and UPD.v is their version.
+   On load, if UPD.v differs from the version saved in localStorage.cjupd, the notes open once in the #udlg dialog and the version is saved,
+   so each set of notes shows once per browser. Brand-new visitors (no saved version and no TMDB key) are only marked as up to date and see nothing.
+   The Settings button "What's new?" (data-a="update") reopens the same notes at any time.
+   NOTE FOR ANY AI (or person) EDITING THIS FILE: whenever you make a user-visible change, put it here.
+   1. Delete the old notes in UPD.n and write only the changes made since the last version, as short plain sentences.
+   2. Change UPD.v to a new value (e.g. the date, add .2 for a second change on the same day), otherwise the popup will not show again.
+   Do not add a changelog anywhere else. */
+const UPD={v:'2026-12-12.3',n:['Settings has a new <b>Delete account…</b> button. It downloads a backup first, then erases everything in this browser, including your TMDB key, servers and sync code. With sync on, the cloud library is scheduled for deletion; importing the backup within 14 days restores it.']};
+function showUpd(){$('#ulist').innerHTML=UPD.n.map(x=>'<li>'+x+'</li>').join('');localStorage.cjupd=UPD.v;$('#udlg').showModal()}
+setTimeout(()=>{const k=localStorage.cjupd;if(k!=UPD.v&&(k||LS('key','')))showUpd();else if(!k)localStorage.cjupd=UPD.v},700);
+function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cinema-journal',version:2,...(code?{syncCode:code}:{}),titles:all(),curations:[...cur.values()],settings:{tmdbKey:LS('key',''),openIn:LS('openin',[]),theme:localStorage.th||document.documentElement.dataset.t,prefs:P}},null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cinema-journal-'+T0+'.json';x.click();URL.revokeObjectURL(u)}
+/* ===== Delete account. Wipes everything this browser holds (library, curations, settings, TMDB key, servers, theme, the sync code) after downloading
+   a backup that also contains the sync code. With sync on, the cloud library is removed too: every cloud doc gets expireAt = now + X_DAYS and a
+   _deleted marker, then a Firestore TTL policy (field expireAt, collection group "items", set once in the Firebase console) removes them.
+   Until then the library can be restored by importing the backup file (see xRestore). Set X_DAYS to 0 to delete the cloud docs immediately instead
+   (use that if no TTL policy exists). Other devices on the same code stop syncing when they see the marker; their local copies stay. ===== */
+const X_DAYS=0,xRef=(F,code,id)=>F.doc(SY.db,'libraries',code,'items',id),xKeys=['key','openin','prefs','th','sync','cjdel','cjsetu','cjwd','cjupd'];
+const xErr=e=>e.code=='unavailable'?'you seem to be offline.':e.code=='permission-denied'?'the database rules do not allow this.':(e.message||'unknown error');
+function xOpen(){$('#xin').value='';$('#xgo').disabled=true;$('#xgo').textContent='Delete everything';
+ $('#xtxt').textContent='This permanently erases your whole account from this browser: every title, curation and progress, plus your TMDB key, servers, settings and sync code. It cannot be undone.'+(SY.code?(X_DAYS?' Your cloud library is scheduled for deletion and can be restored for '+X_DAYS+' days by importing the backup.':' Your cloud library is deleted too.'):'')+' A backup file downloads first'+(SY.code?' and contains your sync code, so keep it safe.':'.');
+ $('#xdlg').showModal();$('#xin').focus()}
+$('#xin').addEventListener('input',e=>{$('#xgo').disabled=e.target.value.trim()!='DELETE'});
+async function xCloud(code){await syLoadFB();const F=SY.fb,ds=(await F.getDocs(F.collection(SY.db,'libraries',code,'items'))).docs;
+ for(let i=0;i<ds.length;i+=400){const b=F.writeBatch(SY.db);for(const d of ds.slice(i,i+400)){if(d.id=='_deleted')continue;X_DAYS?b.update(d.ref,{expireAt:new Date(Date.now()+X_DAYS*864e5)}):b.delete(d.ref)}await b.commit()}
+ await F.setDoc(xRef(F,code,'_deleted'),{d:'',u:Date.now(),x:true})}
+async function xDelete(){const b=$('#xgo');b.disabled=true;b.textContent='Deleting…';
+ try{xExport(SY.code);
+  if(SY.code){const code=SY.code;SY.unsub&&SY.unsub();SY.unsub=null;clearTimeout(SY.t);SY.dirty.clear();await SY.q;
+   try{await xCloud(code)}catch(e){syListen();throw e}}
+  lib.clear();cur.clear();await tx('readwrite',s=>s.clear());
+  for(const k of xKeys)localStorage.removeItem(k);
+  location.hash='';location.reload()}
+ catch(e){b.textContent='Delete everything';b.disabled=$('#xin').value.trim()!='DELETE';toast('Nothing was deleted: '+xErr(e))}}
+async function xRestore(code){if(!syOn()||!syOk(syNorm(code))||SY.code)return false;code=syNorm(code);
+ try{await syLoadFB();const F=SY.fb,ds=(await F.getDocs(F.collection(SY.db,'libraries',code,'items'))).docs;
+  if(!ds.some(d=>d.id=='_deleted'))return false;
+  if(!ds.some(d=>d.id!='_deleted')){toast('The cloud copy was already deleted. Your library was restored from the file only.');return false}
+  for(let i=0;i<ds.length;i+=400){const b=F.writeBatch(SY.db);for(const d of ds.slice(i,i+400))d.id=='_deleted'?b.delete(d.ref):b.update(d.ref,{expireAt:F.deleteField()});await b.commit()}
+  await syJoin(code,false);return true}
+ catch(e){toast('Could not restore the cloud copy: '+xErr(e));return false}}
 (async()=>{try{navigator.storage?.persist?.();for(const t of await tx('readonly',s=>s.getAll())){if(t.type=='curation'){cur.set(t.id,t);continue}lib.set(t.id,t)}}catch(e){toast('Storage unavailable: '+e.message)}const jc=/^#sync=/.test(location.hash)?location.hash.slice(6):'';if(jc)history.replaceState(null,'',location.pathname+location.search);render();afterNav();syUI();syStart();if(jc)setTimeout(()=>syJoinLink(jc),400)})();
 </script><script>
 /* Hamburger menu (phones only; the button is hidden by CSS on wider screens) */
