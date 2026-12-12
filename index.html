@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#15110e" media="(prefers-color-scheme:dark)">
 <title>Cinema Journal</title>
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.t=localStorage.th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
@@ -285,6 +286,8 @@ dialog form[method=dialog]>button{width:100%}
 .syc{display:grid;gap:.6rem;margin:1rem 0 .6rem}.syc button{display:block;width:100%;text-align:left;padding:.7rem .9rem}.syc b{display:block}.syc span{display:block;margin-top:.15rem;font-size:.9rem;font-weight:400;color:var(--mut)}
 .qr{width:11rem;max-width:100%;padding:.4rem;border-radius:.4rem;background:#fff}.qr svg{display:block;width:100%;height:auto;stroke:none}
 @media(max-width:680px){#syw{padding:.55rem .9rem}.swb{flex:1 1 100%}.swb>button{flex:1 1 0}}
+.nv.empty .nvm,header .nv.empty .nvm{display:none!important}
+.syfg{position:relative;margin-top:.6rem}.syfg textarea{display:block;width:100%;box-sizing:border-box;min-height:7.5rem;resize:none;font:inherit;font-size:.95rem;line-height:1.45;background:transparent;color:inherit;border:1px solid var(--ln);border-radius:2px;padding:.6rem .7rem 3rem;transition:border-color .2s}.syfg textarea:focus{border-color:var(--acc);outline:0}.syfg button{position:absolute;right:.5rem;bottom:.5rem}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
@@ -295,7 +298,7 @@ dialog form[method=dialog]>button{width:100%}
 <label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
 <p class="m">Kept in this browser, and synced with your library when sync is on. A free key is available from your TMDB account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
 <div id="sysec" hidden><h3>Sync (optional)</h3><p class="m" id="syinfo"></p><p class="sycode" id="sycode" hidden></p><p class="acts" id="syacts"></p>
-<div class="syj" id="syjoin" hidden><input id="syin" type="text" placeholder="Already have a code? Enter it here" autocomplete="off" spellcheck="false" aria-label="Sync code"><button data-a="syjoin">Connect</button></div><div id="syqr"></div></div>
+<div class="syj" id="syjoin" hidden><input id="syin" type="text" placeholder="Already have a code? Enter it here" autocomplete="off" spellcheck="false" aria-label="Sync code"><button data-a="syjoin">Connect</button><button type="button" data-a="syforgot" aria-expanded="false" aria-controls="syfg">Forgot?</button></div><div class="syfg" id="syfg" hidden><textarea id="syfgt" placeholder="Tell us about your movie list and your progress. What movies or curations did you have?" aria-label="Message about your lost library"></textarea><button class="pri" type="button" data-a="syforgotsend">Send</button></div><div id="syqr"></div></div>
 <h3>Servers (optional)</h3><p class="m">Sets the sites for the Server 1 and Server 2 buttons on a title's page. Hovering a button previews the page; clicking it opens the page in a new tab. Leave a movie or series URL empty to hide that button for that type. Some sites refuse to appear in a preview.</p><div id="oil"></div>
 <p class="m"><b>Placeholders</b><br><code>$ID</code> IMDb ID without "tt" (tt0120903 becomes 0120903)<br><code>$TITLE</code> title as a lowercase, hyphenated slug (the-avengers)<br><code>$YEAR</code> release year<br><code>$Season</code> and <code>$Episode</code> series only: the next episode to watch, or the last one once finished</p>
 <p class="acts"><button data-a="export">Export library</button><label class="btn">Import library<input id="imp" type="file" accept=".json" hidden></label></p>
@@ -428,8 +431,13 @@ function syUI(){const sec=$('#sysec');if(sec)sec.hidden=!syOn();syBar();
   a.innerHTML='<button class="pri" data-a="sycreate">Create sync code</button>';j.hidden=false;c.hidden=true;$('#syqr').innerHTML='';return}
  const st={connecting:'Connecting…',live:'Synced.',offline:'Offline. Changes upload when you are back online.',error:'Problem: '+syErr()+'.'}[SY.st]||'';
  i.textContent=st+' Treat this code like a password: anyone who has it can read and change this library and sees your TMDB key. A copy also stays in this browser.';
- c.textContent=syFmt(SY.code);c.hidden=false;j.hidden=true;
+ c.textContent=syFmt(SY.code);c.hidden=false;j.hidden=true;$('#syfg').hidden=true;
  a.innerHTML='<button data-a="sycopy">Copy code</button>'+(syLink()?'<button data-a="sylink">Copy link</button><button data-a="syqr">Show QR</button>':'')+'<button data-a="systop">Stop syncing</button>'}
+function syForgotSend(){const ta=$('#syfgt'),t=ta.value.trim();if(!t){toast('Write a few words about your library first.');ta.focus();return}
+ const u='mailto:leaderthecapitalist+cinemajournal@gmail.com?subject='+encodeURIComponent('Cinema Journal: help recovering my library')+'&body=',full=u+encodeURIComponent(t),long=full.length>1800;
+ try{navigator.clipboard.writeText(t).catch(()=>{})}catch{}
+ location.href=long?u+encodeURIComponent('My message was too long to fit here. It is copied to my clipboard, so I will paste it below:\n\n'):full;
+ toast(long?'Opening your email app. Your message is copied: paste it into the email.':'Opening your email app with your message.')}
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='syin'){e.preventDefault();syJoin(e.target.value,false)}});
 /* ===== end cloud sync ===== */
 
@@ -714,7 +722,8 @@ document.addEventListener('mouseout',e=>{const a=e.target.closest?.('a.srv');if(
 document.addEventListener('click',e=>{if(e.target.closest?.('a.srv'))pvHide()});addEventListener('hashchange',pvHide);addEventListener('scroll',pvHide,{passive:true});
 /* Navbar hover menu: every curation, one click away. */
 function cuNav(){const el=$('#cunav');if(!el)return;const L=[...cur.values()].sort((a,b)=>a.title.localeCompare(b.title)),at=cuId();
- el.innerHTML='<div>'+(L.length?L.map(c=>{const s=cstat(c);return`<a href="#/c/${esc(c.id)}"${at==c.id?' aria-current="page"':''}><span class="ti">${esc(c.title)}</span><span class="m">${s.N?s.d+' / '+s.N:'Empty'}</span></a>`}).join(''):'<p class="m">No curations yet</p>')+'</div>'}
+ el.parentElement.classList.toggle('empty',!L.length);
+ el.innerHTML=L.length?'<div>'+L.map(c=>{const s=cstat(c);return`<a href="#/c/${esc(c.id)}"${at==c.id?' aria-current="page"':''}><span class="ti">${esc(c.title)}</span><span class="m">${s.N?s.d+' / '+s.N:'Empty'}</span></a>`}).join('')+'</div>':''}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.nvm a');if(a){a.closest('.nv').classList.add('shut');a.blur()}});
 document.addEventListener('mouseover',e=>{const n=$('.nv.shut');if(n&&!n.contains(e.target))n.classList.remove('shut')});
 const fsel=el=>{const d=el.dataset,q=['set','a','v','id','k','g','s','i'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('');return q&&el.tagName.toLowerCase()+q};
@@ -767,6 +776,7 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  const s=e.target.closest('[data-set]');if(s&&s.tagName=='BUTTON')return setp(s,s.dataset.v);
  const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k,g:gn,s:si,i,v}=b.dataset,t=lib.get(id);
  if(a.startsWith('cu:'))return cuAct(a.slice(3),b);
+ if(a=='syforgot'){const f=$('#syfg'),o=f.hidden;f.hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('#syfgt').focus();return}if(a=='syforgotsend')return syForgotSend();
  if(a=='sycreate')return syJoin(syGen(),true);if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
  if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}
  if(a=='sysetup'){closeS();$('#key').value=LS('key','');oiList();syUI();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
