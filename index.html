@@ -278,19 +278,34 @@ dialog form[method=dialog]>button{width:100%}
 @media(hover:none){html{-webkit-tap-highlight-color:transparent}}
 @media(pointer:coarse){button,.btn,summary,.hb{touch-action:manipulation}}
 .tl{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}.tl svg{width:1rem;height:1rem;color:var(--mut);transition:color .2s}.tl:hover svg{color:var(--acc)}
+#syw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;max-width:1120px;margin:0 auto;padding:.55rem 1.5rem;font-size:.92rem;color:var(--mut);border-bottom:1px solid var(--ln)}#syw[hidden]{display:none}.swb{display:flex;gap:.5rem}
+#sysec [hidden]{display:none!important}
+.sycode{display:block;font:600 1.05rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;padding:.6rem .8rem;border:1px solid var(--ln);border-radius:.4rem;background:var(--pap);user-select:all;word-break:break-all}
+.syj{display:flex;gap:.5rem;margin-top:.6rem}.syj input{flex:1;min-width:0}
+.syc{display:grid;gap:.6rem;margin:1rem 0 .6rem}.syc button{display:block;width:100%;text-align:left;padding:.7rem .9rem}.syc b{display:block}.syc span{display:block;margin-top:.15rem;font-size:.9rem;font-weight:400;color:var(--mut)}
+.qr{width:11rem;max-width:100%;padding:.4rem;border-radius:.4rem;background:#fff}.qr svg{display:block;width:100%;height:auto;stroke:none}
+@media(max-width:680px){#syw{padding:.55rem .9rem}.swb{flex:1 1 100%}.swb>button{flex:1 1 0}}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
+<div id="syw" hidden><span id="sywt"></span><span class="swb"><button class="pri" id="sywb" data-a="sysetup">Set up sync</button><button id="sywx" data-a="sydismiss">Dismiss</button></span></div>
 <main id="app"></main>
 <dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
 <dialog id="dlg"><h2 style="border:0;margin-top:0">Settings</h2>
 <label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
-<p class="m">Kept only in this browser. A free key is available from your TMDB account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
+<p class="m">Kept in this browser, and synced with your library when sync is on. A free key is available from your TMDB account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
+<div id="sysec" hidden><h3>Sync (optional)</h3><p class="m" id="syinfo"></p><p class="sycode" id="sycode" hidden></p><p class="acts" id="syacts"></p>
+<div class="syj" id="syjoin" hidden><input id="syin" type="text" placeholder="Already have a code? Enter it here" autocomplete="off" spellcheck="false" aria-label="Sync code"><button data-a="syjoin">Connect</button></div><div id="syqr"></div></div>
 <h3>Servers (optional)</h3><p class="m">Sets the sites for the Server 1 and Server 2 buttons on a title's page. Hovering a button previews the page; clicking it opens the page in a new tab. Leave a movie or series URL empty to hide that button for that type. Some sites refuse to appear in a preview.</p><div id="oil"></div>
 <p class="m"><b>Placeholders</b><br><code>$ID</code> IMDb ID without "tt" (tt0120903 becomes 0120903)<br><code>$TITLE</code> title as a lowercase, hyphenated slug (the-avengers)<br><code>$YEAR</code> release year<br><code>$Season</code> and <code>$Episode</code> series only: the next episode to watch, or the last one once finished</p>
 <p class="acts"><button data-a="export">Export library</button><label class="btn">Import library<input id="imp" type="file" accept=".json" hidden></label></p>
 <h3>About</h3><p class="m ab">Metadata and images come from TMDB through a replaceable provider; this product uses the TMDB API but is not endorsed or certified by TMDB. IMDb IDs are kept wherever the provider supplies them.</p>
 <form method="dialog"><button>Close</button></form></dialog>
+<dialog id="sydlg"><h2 style="border:0;margin-top:0">Library found in both places</h2><p class="m" id="sydm"></p>
+<div class="syc"><button data-a="symerge"><b>Merge both</b><span>Combine this browser and the cloud. If the same title differs, the newest edit wins.</span></button>
+<button data-a="sybrowser"><b>Use this browser's data</b><span>Replace the cloud library with what is in this browser.</span></button>
+<button data-a="sycloud"><b>Use cloud data only</b><span>Replace this browser's library with the cloud copy.</span></button></div>
+<p class="acts"><button data-a="sycancel">Cancel</button></p></dialog>
 <dialog id="gdlg"><h2 style="border:0;margin-top:0">New group</h2><p class="m" id="gdsub"></p>
 <label>Group name<br><input id="gname" size="34" autocomplete="off" aria-label="Group name"></label>
 <p class="acts"><button class="pri" data-a="gcreate">Create group</button><button data-a="gcancel">Cancel</button></p></dialog>
@@ -304,15 +319,119 @@ dialog form[method=dialog]>button{width:100%}
 'use strict';
 const $=s=>document.querySelector(s),T0=new Date().toISOString().slice(0,10),all=()=>[...lib.values()];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k=='key'||k=='openin')try{syQueue('_settings')}catch{}};
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3800)};
 
 /* Storage: IndexedDB, one record per title (episodes and watched dates live inside it). */
 const db=new Promise((ok,no)=>{const r=indexedDB.open('cinema-journal',1);r.onupgradeneeded=()=>r.result.createObjectStore('titles',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=async(m,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('titles',m),q=f(t.objectStore('titles'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
-const save=async t=>{lib.set(t.id,t);try{await tx('readwrite',s=>s.put(t))}catch(e){toast('Could not save: '+e.message)}};
-const drop=async id=>{lib.delete(id);await tx('readwrite',s=>s.delete(id))};
+const save=async t=>{t._u=Math.max(Date.now(),(t._u||0)+1);lib.set(t.id,t);try{await tx('readwrite',s=>s.put(t))}catch(e){toast('Could not save: '+e.message)}syQueue(t.id)};
+const drop=async id=>{lib.delete(id);await tx('readwrite',s=>s.delete(id));syTomb(id)};
+
+/* ===== Cloud sync (optional). Firebase Firestore, no accounts: a random sync code is the key. The browser copy always stays; the cloud copy is merged with it. Paste your Firebase web config into FB_CFG to enable it (null hides every sync control). ===== */
+const FB_CFG= {
+  apiKey: "AIzaSyBcPlg2ILr_6EeDEv5dBPlXXKMxsQL-Hfs",
+  authDomain: "cinema-journal.firebaseapp.com",
+  projectId: "cinema-journal",
+  storageBucket: "cinema-journal.firebasestorage.app",
+  messagingSenderId: "740892910837",
+  appId: "1:740892910837:web:d1bcda7354cabc8f9491bc",
+  measurementId: "G-4HQJV78TJT"
+}, FBV='10.14.1',SYA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const SY={code:LS('sync',''),st:'off',err:'',dirty:new Set(),t:0,rt:0,q:Promise.resolve(),first:false,force:false,unsub:null,fb:null,db:null,res:null,pend:false};
+const syOn=()=>!!FB_CFG,syNorm=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''),syOk=c=>c.length==20&&[...c].every(ch=>SYA.includes(ch)),syFmt=c=>c.match(/.{5}/g).join('-');
+const syGen=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(x=>SYA[x&31]).join('');
+const syEnc=id=>encodeURIComponent(id),syDec=x=>{try{return decodeURIComponent(x)}catch{return x}},syItem=id=>lib.get(id)||cur.get(id);
+const syDel=()=>LS('cjdel',{}),syDelSet=o=>{try{localStorage.setItem('cjdel',JSON.stringify(o))}catch{}};
+const syLink=()=>/^https?:$/.test(location.protocol)&&SY.code?location.origin+location.pathname+'#sync='+SY.code:'';
+const syErr=()=>SY.err=='permission-denied'?'the database rules do not allow this, check the Firestore rules':(SY.err||'unknown error');
+function syTomb(id){if(!SY.code)return;const d=syDel();d[id]=Date.now();syDelSet(d);syQueue(id)}
+function syQueue(id){if(!SY.code)return;SY.dirty.add(id);clearTimeout(SY.t);SY.t=setTimeout(syFlush,600)}
+const syDoc=k=>SY.fb.doc(SY.db,'libraries',SY.code,'items',k);
+function syPack(id,del){
+ if(id=='_settings'){const u=Date.now();localStorage.cjsetu=u;return{d:JSON.stringify({tmdbKey:LS('key',''),openIn:LS('openin',[])}),u,x:false}}
+ const t=syItem(id);if(t)return{d:JSON.stringify(t),u:t._u||0,x:false};
+ if(del[id])return{d:'',u:del[id],x:true};return null}
+function syFlush(){SY.q=SY.q.then(async()=>{if(!SY.code||!SY.db||!SY.dirty.size)return;const ids=[...SY.dirty],del=syDel();SY.dirty.clear();
+ try{for(let i=0;i<ids.length;i+=400){const b=SY.fb.writeBatch(SY.db);for(const id of ids.slice(i,i+400)){const p=syPack(id,del);if(p)b.set(syDoc(id=='_settings'?id:syEnc(id)),p)}await b.commit()}}
+ catch(e){for(const id of ids)SY.dirty.add(id);SY.err=e.code||e.message;SY.st='error';syUI()}})}
+addEventListener('online',()=>{if(SY.dirty.size)syFlush()});
+function syApplySet(r,force){let X;try{X=JSON.parse(r.d)}catch{return false}
+ const lu=+localStorage.cjsetu||0,hasKey=!!LS('key','');
+ if(!(force||r.u>lu||(!hasKey&&X.tmdbKey))){if(r.u<lu)SY.dirty.add('_settings');return false}
+ if(X.tmdbKey)localStorage.setItem('key',JSON.stringify(X.tmdbKey));else if(hasKey)SY.dirty.add('_settings');
+ if(Array.isArray(X.openIn)&&X.openIn.length)localStorage.setItem('openin',JSON.stringify(X.openIn));
+ localStorage.cjsetu=r.u;const k=$('#key');if(k)k.value=LS('key','');if($('#oil'))oiList();return true}
+async function syOnSnap(snap){
+ const cache=snap.metadata.fromCache;SY.st=cache?'offline':'live';SY.err='';
+ const ops=[],del=syDel(),first=SY.first&&!cache,seen=first?new Set():null;let ch=false,dch=false;
+ for(const c of snap.docChanges()){if(c.type=='removed')continue;
+  const r=c.doc.data(),id=syDec(c.doc.id);if(seen)seen.add(c.doc.id);
+  if(id=='_settings'){if(syApplySet(r,SY.force&&first))ch=true;continue}
+  const loc=syItem(id),ver=loc?(loc._u||0):(del[id]||0);
+  if(r.u>ver){
+   if(r.x){if(loc){lib.delete(id);cur.delete(id);ops.push(['del',id])}del[id]=r.u;dch=true;ch=true}
+   else{let t;try{t=JSON.parse(r.d)}catch{continue}if(!t||!t.id)continue;(t.type=='curation'?cur:lib).set(t.id,t);ops.push(['put',t]);if(del[id]){delete del[id];dch=true}ch=true}
+  }else if(r.u<ver)SY.dirty.add(id)}
+ if(first){SY.first=false;SY.force=false;
+  for(const m of [lib,cur])for(const[id,t] of m)if(!seen.has(syEnc(id))){if(!t._u){t._u=Date.now();ops.push(['put',t])}SY.dirty.add(id)}
+  if(!seen.has('_settings')&&(LS('key','')||LS('openin',[]).length))SY.dirty.add('_settings')}
+ if(ops.length){try{await tx('readwrite',s=>{for(const o of ops)o[0]=='put'?s.put(o[1]):s.delete(o[1]);return s.count()})}catch{}}
+ if(dch)syDelSet(del);
+ if(SY.dirty.size)syFlush();
+ if(ch)syRender();syUI()}
+function syRender(){clearTimeout(SY.rt);SY.rt=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest?.('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SY.pend=true;return}render()},250)}
+document.addEventListener('focusout',()=>{if(SY.pend){SY.pend=false;setTimeout(render,50)}});
+async function syLoadFB(){if(SY.db)return;const B='https://www.gstatic.com/firebasejs/'+FBV+'/',[A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);SY.fb=F;SY.db=F.getFirestore(A.initializeApp(FB_CFG))}
+async function syListen(){await syLoadFB();const F=SY.fb;SY.first=true;SY.st='connecting';syUI();
+ SY.unsub=F.onSnapshot(F.collection(SY.db,'libraries',SY.code,'items'),{includeMetadataChanges:true},syOnSnap,e=>{SY.st='error';SY.err=e.code||e.message;syUI()})}
+async function syStart(){if(!syOn()||!SY.code)return;try{await syListen()}catch(e){SY.st='offline';SY.err=e.message;syUI()}}
+function syAsk(rn,ln){return new Promise(ok=>{SY.res=ok;$('#sydm').textContent='The cloud library has '+rn+' item'+(rn==1?'':'s')+' and this browser has '+ln+'. What should happen?';$('#sydlg').showModal()})}
+function syPick(m){const f=SY.res;SY.res=null;$('#sydlg').close();f&&f(m)}
+$('#sydlg').addEventListener('close',()=>{if(SY.res){const f=SY.res;SY.res=null;f(null)}});
+async function syJoin(raw,isNew){
+ if(!syOn())return;const code=syNorm(raw);
+ if(!syOk(code)){toast('That does not look like a sync code.');return}
+ if(SY.code){toast(SY.code==code?'Already syncing with this code.':'Stop syncing first to use a different code.');return}
+ try{toast('Connecting…');await syLoadFB();const F=SY.fb,col=F.collection(SY.db,'libraries',code,'items'),snap=await F.getDocs(col);
+  const rn=snap.docs.filter(d=>d.id!='_settings'&&!d.data().x).length,ln=lib.size+cur.size;let mode='merge';
+  if(!isNew&&rn&&ln){mode=await syAsk(rn,ln);if(!mode)return}else if(!ln&&rn)mode='cloud';
+  if(mode=='cloud'){lib.clear();cur.clear();syDelSet({});await tx('readwrite',s=>s.clear());SY.force=true}
+  if(mode=='browser'){const now=Date.now(),mine=[...lib.values(),...cur.values()],ids=new Set(mine.map(t=>t.id)),w=[];
+   for(const t of mine){t._u=now;w.push([syEnc(t.id),{d:JSON.stringify(t),u:now,x:false}])}
+   if(mine.length)await tx('readwrite',s=>{for(const t of mine)s.put(t);return s.count()});
+   for(const d of snap.docs){if(d.id!='_settings'&&!d.data().x&&!ids.has(syDec(d.id)))w.push([d.id,{d:'',u:now,x:true}])}
+   w.push(['_settings',{d:JSON.stringify({tmdbKey:LS('key',''),openIn:LS('openin',[])}),u:now,x:false}]);localStorage.cjsetu=now;
+   for(let i=0;i<w.length;i+=400){const b=F.writeBatch(SY.db);for(const[k,v] of w.slice(i,i+400))b.set(F.doc(SY.db,'libraries',code,'items',k),v);await b.commit()}
+   syDelSet({})}
+  SY.code=code;localStorage.setItem('sync',JSON.stringify(code));
+  await syListen();toast(isNew?'Sync code created. Keep it safe.':'Sync is on.');syUI();render()}
+ catch(e){toast('Could not connect: '+(e.code=='unavailable'?'you seem to be offline.':e.code=='permission-denied'?'the database rules do not allow this.':e.message))}}
+async function syJoinLink(c){if(!syOn())return;const n=syNorm(c);if(!syOk(n))return;if(SY.code){toast(SY.code==n?'This browser already syncs with that code.':'This link has a different sync code. Stop syncing in Settings to use it.');return}
+ if(confirm('Connect this browser to a synced library?\n\nOnly continue if the link came from you or someone you trust.'))await syJoin(n,false)}
+function syStop(){if(!confirm('Stop syncing on this browser?\n\nYour library stays in this browser and the cloud copy stays as it is, but changes will no longer sync.'))return;
+ SY.unsub&&SY.unsub();SY.unsub=null;SY.code='';SY.st='off';SY.first=false;SY.dirty.clear();for(const k of ['sync','cjdel','cjsetu'])localStorage.removeItem(k);$('#syqr').innerHTML='';syUI();toast('Sync stopped.')}
+const syCopy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Copy failed. Select the text and copy it manually.')}};
+async function syQR(){const box=$('#syqr');if(box.innerHTML){box.innerHTML='';return}const link=syLink();if(!link)return;box.textContent='Loading…';
+ try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+  const q=qrcode(0,'M');q.addData(link);q.make();box.innerHTML='<div class="qr">'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'</div><p class="m">Scan with your phone camera to connect it to this library.</p>'}
+ catch{box.textContent='Could not load the QR code. Use Copy link instead.'}}
+function syBar(){const b=$('#syw');if(!b)return;let m='';
+ if(syOn()){if(!SY.code){if(Date.now()-(+localStorage.cjwd||0)>14*864e5)m='warn'}else if(SY.st=='error')m='err'}
+ b.hidden=!m;if(!m)return;
+ $('#sywt').textContent=m=='warn'?'Not synced: this library exists only in this browser. Clearing browser data or switching device loses it.':'Sync is not working ('+syErr()+'). Your changes are still saved in this browser.';
+ $('#sywb').hidden=$('#sywx').hidden=m!='warn'}
+function syUI(){const sec=$('#sysec');if(sec)sec.hidden=!syOn();syBar();
+ const i=$('#syinfo'),a=$('#syacts'),j=$('#syjoin'),c=$('#sycode');if(!i||!syOn())return;
+ if(!SY.code){i.textContent='Without a sync code this library exists only in this browser: clearing browser data, or opening the app on another device, starts empty. A sync code backs it up to the cloud and keeps your phone and laptop in step. No account or email needed. Your TMDB key is synced too.';
+  a.innerHTML='<button class="pri" data-a="sycreate">Create sync code</button>';j.hidden=false;c.hidden=true;$('#syqr').innerHTML='';return}
+ const st={connecting:'Connecting…',live:'Synced.',offline:'Offline. Changes upload when you are back online.',error:'Problem: '+syErr()+'.'}[SY.st]||'';
+ i.textContent=st+' Treat this code like a password: anyone who has it can read and change this library and sees your TMDB key. A copy also stays in this browser.';
+ c.textContent=syFmt(SY.code);c.hidden=false;j.hidden=true;
+ a.innerHTML='<button data-a="sycopy">Copy code</button>'+(syLink()?'<button data-a="sylink">Copy link</button><button data-a="syqr">Show QR</button>':'')+'<button data-a="systop">Stop syncing</button>'}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='syin'){e.preventDefault();syJoin(e.target.value,false)}});
+/* ===== end cloud sync ===== */
 
 
 /* Metadata providers. Interface: search(q,signal) -> [{id,type,title,year,poster,rating,synopsis}], load(id) -> full title record. */
@@ -470,8 +589,8 @@ ${fold('stats:dirs','Most watched directors',dirs,rowD,'No watched films yet.')}
    A curation is an ordered path through titles and groups, kept as a record (type 'curation') in the same IndexedDB store.
    items: ids ('movie:1', 'tv:2') or 'g:<group name>'. order: 'year' (default) or 'custom'. */
 ICON.grip=IC('<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.55"/><circle cx="15" cy="6" r="1.55"/><circle cx="9" cy="12" r="1.55"/><circle cx="15" cy="12" r="1.55"/><circle cx="9" cy="18" r="1.55"/><circle cx="15" cy="18" r="1.55"/></g>');
-const csave=async c=>{cur.set(c.id,c);try{await tx('readwrite',s=>s.put(c))}catch(e){toast('Could not save: '+e.message)}},
- cdrop=async id=>{cur.delete(id);await tx('readwrite',s=>s.delete(id))},
+const csave=async c=>{c._u=Math.max(Date.now(),(c._u||0)+1);cur.set(c.id,c);try{await tx('readwrite',s=>s.put(c))}catch(e){toast('Could not save: '+e.message)}syQueue(c.id)},
+ cdrop=async id=>{cur.delete(id);await tx('readwrite',s=>s.delete(id));syTomb(id)},
  cpurge=async id=>{for(const c of cur.values())if(c.items.includes(id)){c.items=c.items.filter(x=>x!=id);await csave(c)}},
  cuId=()=>{const m=location.hash.match(/^#\/c\/(.+)$/);if(!m)return'';try{return decodeURIComponent(m[1])}catch{return m[1]}};
 const cyr=(a,b)=>(a.year||9999)-(b.year||9999)||a.title.localeCompare(b.title),cdone=t=>st(t)=='watched',chas=t=>t.type=='movie'?t.status=='watched':prog(t).w>0;
@@ -648,7 +767,10 @@ document.addEventListener('click',async e=>{if(MENU&&!e.target.closest('.sw2'))c
  const s=e.target.closest('[data-set]');if(s&&s.tagName=='BUTTON')return setp(s,s.dataset.v);
  const b=e.target.closest('[data-a]');if(!b)return;const{a,id,k,g:gn,s:si,i,v}=b.dataset,t=lib.get(id);
  if(a.startsWith('cu:'))return cuAct(a.slice(3),b);
- if(a=='settings'){closeS();$('#key').value=LS('key','');oiList();return $('#dlg').showModal()}
+ if(a=='sycreate')return syJoin(syGen(),true);if(a=='syjoin')return syJoin($('#syin').value,false);if(a=='sycopy')return syCopy(syFmt(SY.code),'Code copied.');if(a=='sylink')return syCopy(syLink(),'Link copied.');if(a=='syqr')return syQR();if(a=='systop')return syStop();
+ if(a=='symerge'||a=='sybrowser'||a=='sycloud')return syPick(a.slice(2));if(a=='sycancel')return $('#sydlg').close();if(a=='sydismiss'){localStorage.cjwd=Date.now();return syBar()}
+ if(a=='sysetup'){closeS();$('#key').value=LS('key','');oiList();syUI();$('#dlg').showModal();return $('#sysec').scrollIntoView({block:'start'})}
+ if(a=='settings'){closeS();$('#key').value=LS('key','');oiList();syUI();return $('#dlg').showModal()}
  if(a=='theme'){const n=document.documentElement.dataset.t=='dark'?'light':'dark';document.documentElement.dataset.t=localStorage.th=n;return}
  if(a=='menu'){MENU=!MENU;return render()}
  if(a=='clearf'){for(const k of FK)delete pf(WK)[k];SV('prefs',P);return render()}
@@ -767,7 +889,7 @@ $('#sic').innerHTML=ICON.search;$('[data-a=closesearch]').innerHTML=ICON.x;$('#c
 {const h=$('header'),f=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');f();addEventListener('resize',f);window.ResizeObserver&&new ResizeObserver(f).observe(h)}
 {const d=$('#sdlg');let dn;d.addEventListener('mousedown',e=>dn=e.target);d.addEventListener('click',e=>{if(e.target===d&&dn===d)d.close()});d.addEventListener('close',resetS)}
 
-(async()=>{try{navigator.storage?.persist?.();for(const t of await tx('readonly',s=>s.getAll())){if(t.type=='curation'){cur.set(t.id,t);continue}lib.set(t.id,t)}}catch(e){toast('Storage unavailable: '+e.message)}render();afterNav()})();
+(async()=>{try{navigator.storage?.persist?.();for(const t of await tx('readonly',s=>s.getAll())){if(t.type=='curation'){cur.set(t.id,t);continue}lib.set(t.id,t)}}catch(e){toast('Storage unavailable: '+e.message)}const jc=/^#sync=/.test(location.hash)?location.hash.slice(6):'';if(jc)history.replaceState(null,'',location.pathname+location.search);render();afterNav();syUI();syStart();if(jc)setTimeout(()=>syJoinLink(jc),400)})();
 </script><script>
 /* Hamburger menu (phones only; the button is hidden by CSS on wider screens) */
 (()=>{const h=document.querySelector('header'),b=document.getElementById('hb');if(!h||!b)return;
