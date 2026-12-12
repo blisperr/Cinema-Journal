@@ -346,6 +346,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k=='key')try{kwBar()}catch{}if(k=='key'||k=='openin')try{syQueue('_settings')}catch{}};
 function kwBar(){const b=document.getElementById('kw');if(!b)return;const on=!LS('key','');b.hidden=!on;document.body.style.paddingBottom=on?b.offsetHeight+'px':''}
 addEventListener('resize',()=>kwBar());
+/* A key that TMDB does not accept is deleted, so the shared-key footer comes back and nobody is left on a dead key. */
+function dropKey(m){SV('key','');const e=document.getElementById('key');if(e){e.value='';delete e.dataset.bad;e.setCustomValidity('')}if(m)toast(m)}
+/* While Settings is open a bad key sends the user back to the field (like a required form field); once Settings is closed it is deleted. */
+function badKey(el,m){el.dataset.bad='1';if(!document.getElementById('dlg')?.open)return dropKey('Invalid TMDB key removed.');el.setCustomValidity(m);setTimeout(()=>{el.focus();el.select();el.reportValidity()},0)}
+async function okKey(el){const k=el.value.trim();delete el.dataset.bad;el.setCustomValidity('');if(!k){SV('key','');return}
+ if(!/^[a-f0-9]{32}$/i.test(k)&&!/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k))return badKey(el,'That is not a valid TMDB key. Fix it, or clear the field.');
+ try{const u=new URL('https://api.themoviedb.org/3/authentication'),h={};if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k);
+  const r=await fetch(u,{headers:h});if(r.status==401)return badKey(el,'TMDB rejected this key. Fix it, or clear the field.')}catch{}
+ if(el.value.trim()==k)SV('key',k)}
+document.addEventListener('input',e=>{if(e.target.id=='key'){delete e.target.dataset.bad;e.target.setCustomValidity('')}});
+document.getElementById('dlg')?.addEventListener('close',()=>{const e=document.getElementById('key');if(!e)return;const v=e.value.trim();if(e.dataset.bad)return dropKey('Invalid TMDB key removed.');if(v!==LS('key',''))okKey(e)});
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
 let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(!e.matches(':popover-open'))e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
 
@@ -483,7 +494,7 @@ const PROVIDERS={tmdb:{
   const u=own?new URL('https://api.themoviedb.org/3'+path):new URL(TMDB_PROXY.replace(/\/+$/,'')+path),h={};
   if(own){if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k)}
   for(const a in q)u.searchParams.set(a,q[a]);
-  let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
+  let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(own&&r.status==401){dropKey('TMDB rejected your API key, so it was removed. Using the shared key.');return this.call(path,q,sig)}if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
   if(!r.ok||(!own&&!/json/.test(r.headers.get('content-type')||'')))throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
  async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig);
   return d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''}))},
@@ -862,7 +873,7 @@ document.addEventListener('change',async e=>{const el=e.target;
  if(el.dataset.gr!=null){const old=el.dataset.gr,nn=el.value.trim();if(!nn||nn==old){el.value=old;return}
   const to=[...groups().keys()].find(k=>k!=old&&k.toLowerCase()==nn.toLowerCase())||nn;
   for(const m of groups().get(old)||[]){m.group=to;await save(m)}for(const c of cur.values()){const x=c.items.indexOf('g:'+old);if(x>=0){c.items[x]='g:'+to;c.items=[...new Set(c.items)];await csave(c)}}location.hash='#/g/'+encodeURIComponent(to);return}
- if(el.id=='key')SV('key',el.value.trim());
+ if(el.id=='key')return okKey(el);
  if(el.dataset.oi!=null){const L=oiSrv();if(L[+el.dataset.oi]){L[+el.dataset.oi][el.dataset.f]=el.value.trim();SV('openin',L)}return}
  if(el.id=='imp'){try{const D=JSON.parse(await el.files[0].text()),X=D.settings,L=[...D.titles,...D.curations];SV('key',X.tmdbKey);SV('openin',X.openIn);document.documentElement.dataset.t=localStorage.th=X.theme;P=X.prefs;SV('prefs',P);let n=0;for(const t of L)if(t&&t.type=='curation'&&t.id&&t.title&&Array.isArray(t.items)){if(!cur.has(t.id)){await csave(t);n++}}else if(t&&t.id&&t.title&&t.type&&!lib.has(t.id)){await save(t);n++}toast(n+' titles imported.');render()}catch{toast('That file is not a library export.')}el.value=''}});
 
