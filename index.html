@@ -45,6 +45,7 @@ details{border-bottom:1px solid var(--ln)}summary{cursor:pointer;padding:.9rem 0
 .bars{display:grid;grid-template-columns:5rem 1fr 2rem;gap:.5rem 1rem;align-items:center;max-width:640px}.stat{display:flex;gap:3rem;flex-wrap:wrap}.stat .big{font-size:2.2rem;margin:0}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--ln);max-width:520px;padding:1.6rem}dialog::backdrop{background:#0008}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,2rem);background:var(--ink);color:var(--bg);padding:.5rem 1.2rem;border-radius:2px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{top:auto;right:auto;margin:0;border:0;overflow:visible;height:auto}
 
 svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button:disabled{opacity:.35;cursor:default}button:disabled:hover{border-color:var(--ln)}
@@ -288,13 +289,16 @@ dialog form[method=dialog]>button{width:100%}
 @media(max-width:680px){#syw{padding:.55rem .9rem}.swb{flex:1 1 100%}.swb>button{flex:1 1 0}}
 .nv.empty .nvm,header .nv.empty .nvm{display:none!important}
 .syfg{position:relative;margin-top:.6rem}.syfg textarea{display:block;width:100%;box-sizing:border-box;min-height:7.5rem;resize:none;font:inherit;font-size:.95rem;line-height:1.45;background:transparent;color:inherit;border:1px solid var(--ln);border-radius:2px;padding:.6rem .7rem 3rem;transition:border-color .2s}.syfg textarea:focus{border-color:var(--acc);outline:0}.syfg button{position:absolute;right:.5rem;bottom:.5rem}
+#dlg{--dp:1.6rem}@media(max-width:680px){#dlg{--dp:1.2rem}}
+#dlg .sdh{position:sticky;top:calc(var(--dp)*-1);z-index:3;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:calc(var(--dp)*-1) calc(var(--dp)*-1) 0;padding:var(--dp) var(--dp) .6rem;background:var(--bg)}
+#dlg .sdh h2{margin:0;padding:0;border:0;outline:0}#dlg .sdh .ib{width:2.25rem;flex:none}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
 <div id="syw" hidden><span id="sywt"></span><span class="swb"><button class="pri" id="sywb" data-a="sysetup">Set up sync</button><button id="sywx" data-a="sydismiss">Dismiss</button></span></div>
 <main id="app"></main>
 <dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
-<dialog id="dlg"><h2 style="border:0;margin-top:0">Settings</h2>
+<dialog id="dlg"><form method="dialog" class="sdh"><h2 tabindex="-1" autofocus>Settings</h2><button class="ib" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
 <label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
 <p class="m">Kept in this browser, and synced with your library when sync is on. A free key is available from your TMDB account at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (a v3 key or a v4 read token both work). IMDb's own data is licensed through AWS Data Exchange, so it is not called directly; to use it, add a provider with the same search and load methods to PROVIDERS.</p>
 <div id="sysec" hidden><h3>Sync (optional)</h3><p class="m" id="syinfo"></p><p class="sycode" id="sycode" hidden></p><p class="acts" id="syacts"></p>
@@ -317,14 +321,14 @@ dialog form[method=dialog]>button{width:100%}
 <p><label>Name<br><input id="cname" size="34" autocomplete="off" aria-label="Curation name"></label></p>
 <p><label>Purpose (optional)<br><input id="cpurp" size="34" autocomplete="off" aria-label="Purpose"></label></p>
 <p class="acts"><button class="pri" data-a="cu:create">Create curation</button><button data-a="cu:cancel">Cancel</button></p></dialog>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" popover="manual"></div>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),T0=new Date().toISOString().slice(0,10),all=()=>[...lib.values()];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k=='key'||k=='openin')try{syQueue('_settings')}catch{}};
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
-const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3800)};
+let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(!e.matches(':popover-open'))e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
 
 /* Storage: IndexedDB, one record per title (episodes and watched dates live inside it). */
 const db=new Promise((ok,no)=>{const r=indexedDB.open('cinema-journal',1);r.onupgradeneeded=()=>r.result.createObjectStore('titles',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
