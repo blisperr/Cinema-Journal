@@ -297,15 +297,20 @@ dialog form[method=dialog]>button{width:100%}button:disabled{opacity:.45;cursor:
 #dlg{width:min(700px,calc(100vw - 1.5rem));max-width:none}
 .acts>[hidden]{display:none!important}
 @media(min-width:681px){#syacts .dng{margin-left:auto}}
+#kw{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pap);border-top:1px solid var(--acc);box-shadow:0 -8px 20px -12px #0006}#kw[hidden]{display:none}
+#kw>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.2rem;max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;font-size:.95rem}
+#kw p{margin:0;flex:1 1 22rem}#kw b{font-weight:600}#kw .swb a{text-decoration:none;display:inline-block}
+@media(max-width:680px){#kw>div{padding:.65rem .9rem}#kw .swb{flex:1 1 100%}#kw .swb>*{flex:1 1 0;text-align:center}}
 </style></head><body>
 <header><button class="hb" id="hb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg class="m3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="hl" id="hl" aria-hidden="true"></span><nav id="mnav"><a data-r="watchlist" href="#/watchlist">To Watch</a><a data-r="catalog" href="#/catalog">Catalog</a><span class="nv"><a data-r="curations" href="#/curations">Curations</a><div class="nvm" id="cunav"></div></span><a data-r="stats" href="#/stats">Statistics</a></nav>
 <div class="hc" id="hc"></div></header>
 <div id="syw" hidden><span id="sywt"></span><span class="swb"><button class="pri" id="sywb" data-a="sysetup">Set up sync</button><button id="sywx" data-a="sydismiss">Dismiss</button></span></div>
 <main id="app"></main>
+<aside id="kw" role="region" aria-label="Add your own TMDB key" hidden><div><p><b>Add your own free TMDB key.</b> You are on a shared key, so searching and loading are slower and can run out. Your own key is free, takes about a minute, and makes everything faster.</p><span class="swb"><a class="btn pri" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Get a free key</a><button type="button" data-a="settings">I have a key</button></span></div></aside>
 <dialog id="sdlg" class="sd" aria-label="Search"><div class="sw"><div class="sh"><span class="sic" id="sic"></span><input id="q" type="text" placeholder="Search movies and TV series..." autocomplete="off" spellcheck="false" aria-label="Search movies and TV series"><button class="ib" data-a="closesearch" aria-label="Close search"></button></div><div class="ld"></div><div id="sres" aria-live="polite"></div></div></dialog>
 <dialog id="dlg"><form method="dialog" class="sdh"><h2 tabindex="-1" autofocus>Settings</h2><button class="ib" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
 <label><a class="tl" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" title="Get a free TMDB API key">TMDB API key<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><br><input id="key" type="password" size="38" autocomplete="off"></label>
-<p class="m">Stored in this browser and synced with your library. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (v3 key or v4 token).</p>
+<p class="m">Optional, but faster. Without one the app uses a shared key that is slower and can run out. Stored in this browser and synced with your library. Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> (v3 key or v4 token).</p>
 <div id="sysec" hidden><h3>Sync (optional)</h3><p class="m" id="syinfo"></p><p class="sycode" id="sycode" hidden></p><p class="acts" id="syacts"></p>
 <div class="syj" id="syjoin" hidden><input id="syin" type="text" placeholder="Already have a code? Enter it here" autocomplete="off" spellcheck="false" aria-label="Sync code"><button data-a="syjoin">Connect</button><button type="button" data-a="syforgot" aria-expanded="false" aria-controls="syfg">Forgot?</button></div><div class="syfg" id="syfg" hidden><textarea id="syfgt" placeholder="Tell us about your movie list and your progress. What movies or curations did you have?" aria-label="Message about your lost library"></textarea><button class="pri" type="button" data-a="syforgotsend">Send</button></div><div id="syqr"></div></div>
 <h3>Servers (optional)</h3><p class="m">Sets the Server 1 and Server 2 buttons on a title's page. Leave a URL empty to hide its button. Some sites can't be previewed on hover.</p><div id="oil"></div>
@@ -334,7 +339,9 @@ dialog form[method=dialog]>button{width:100%}button:disabled{opacity:.45;cursor:
 'use strict';
 const $=s=>document.querySelector(s),T0=new Date().toISOString().slice(0,10),all=()=>[...lib.values()];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k=='key'||k=='openin')try{syQueue('_settings')}catch{}};
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(k=='key')try{kwBar()}catch{}if(k=='key'||k=='openin')try{syQueue('_settings')}catch{}};
+function kwBar(){const b=document.getElementById('kw');if(!b)return;const on=!LS('key','');b.hidden=!on;document.body.style.paddingBottom=on?b.offsetHeight+'px':''}
+addEventListener('resize',()=>kwBar());
 let lib=new Map(),cur=new Map(),P=LS('prefs',{}),S={q:'',res:[],msg:'',busy:false,err:false},OP=new Set(),tt;const pf=s=>P[s]||(P[s]={});
 let tt2;const toast=m=>{const e=$('#toast');e.textContent=m;clearTimeout(tt);clearTimeout(tt2);try{if(!e.matches(':popover-open'))e.showPopover()}catch{}void e.offsetWidth;e.classList.add('on');tt=setTimeout(()=>{e.classList.remove('on');tt2=setTimeout(()=>{try{e.hidePopover()}catch{}},350)},3800)};
 
@@ -377,7 +384,7 @@ function syApplySet(r,force){let X;try{X=JSON.parse(r.d)}catch{return false}
  if(!(force||r.u>lu||(!hasKey&&X.tmdbKey))){if(r.u<lu)SY.dirty.add('_settings');return false}
  if(X.tmdbKey)localStorage.setItem('key',JSON.stringify(X.tmdbKey));else if(hasKey)SY.dirty.add('_settings');
  if(Array.isArray(X.openIn)&&X.openIn.length)localStorage.setItem('openin',JSON.stringify(X.openIn));
- localStorage.cjsetu=r.u;const k=$('#key');if(k)k.value=LS('key','');if($('#oil'))oiList();return true}
+ localStorage.cjsetu=r.u;const k=$('#key');if(k)k.value=LS('key','');if($('#oil'))oiList();kwBar();return true}
 async function syOnSnap(snap){
  const cache=snap.metadata.fromCache;SY.st=cache?'offline':'live';SY.err='';
  const ops=[],del=syDel(),first=SY.first&&!cache,seen=first?new Set():null;let ch=false,dch=false;
@@ -465,11 +472,13 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='syin'){
 let slot=0;const gate=()=>{const n=performance.now(),at=Math.max(n,slot);slot=at+50;return at>n?new Promise(r=>setTimeout(r,at-n)):0};
 const IMG=(p,w)=>p?`https://image.tmdb.org/t/p/${w}${p}`:'',person=p=>({id:'tmdb:'+p.id,name:p.name,photo:IMG(p.profile_path,'w185')});
 const PROVIDERS={tmdb:{
- async call(path,q={},sig){const k=LS('key','');if(!k)throw Error('Add a TMDB API key in Settings to search.');
-  const u=new URL('https://api.themoviedb.org/3'+path),h={};if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k);
+ async call(path,q={},sig){const k=LS('key',''),own=!!k,SH='The shared key is unavailable right now. Add your own TMDB API key in Settings.';
+  if(!own&&!/^https?:$/.test(location.protocol))throw Error(SH);
+  const u=own?new URL('https://api.themoviedb.org/3'+path):new URL('/api/tmdb'+path,location.origin),h={};
+  if(own){if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k)}
   for(const a in q)u.searchParams.set(a,q[a]);
   let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
-  if(!r.ok)throw Error(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status);return r.json()},
+  if(!r.ok)throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
  async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig);
   return d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''}))},
  async load(id){const[type,n]=id.split(':'),tv=type=='tv';
@@ -749,7 +758,7 @@ function render(){let[r,...a]=(location.hash.slice(2)||'watchlist').split('/');i
  WK=r=='catalog'?'cat':'lib';const app=$('#app'),ae=document.activeElement,fk=ae&&app.contains(ae)?fsel(ae):'';
  if(KEEPH)KEEPH=false;else app.style.minHeight='';
  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r==(r=='c'?'curations':r)));{const o=document.querySelector('nav a.on'),l=document.getElementById('hl');if(l)l.textContent=o?o.textContent:''}
- try{app.innerHTML=V[r](a.join('/'))}catch(e){app.innerHTML='<p>'+esc(e.message)+'</p>'}
+ try{app.innerHTML=V[r](a.join('/'))}catch(e){app.innerHTML='<p>'+esc(e.message)+'</p>'}kwBar();
  fitG();cuNav();if(fk)app.querySelector(fk)?.focus({preventScroll:true})}
 /* Group page: the poster grid is sized to the height of the details beside it. */
 function fitG(){const d=$('#gdet'),i=$('#ginfo');if(!d||!i)return;d.style.gridTemplateColumns='';if(matchMedia('(max-width:680px)').matches)return;for(let k=0;k<3;k++)d.style.gridTemplateColumns=Math.max(110,Math.min(d.clientWidth*.4,Math.round(i.offsetHeight*2/3)))+'px 1fr'}
@@ -760,9 +769,9 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)e.target
 /* Live search overlay: debounced, abortable, results from older queries are ignored. */
 const SR={cache:new Map(),seq:0,ac:null,tm:0,fl:null},DEBOUNCE=380;
 function paintS(){const el=$('#sres');if(!el)return;$('.sw').classList.toggle('busy',S.busy);
- const nk=!LS('key',''),setb=' <button data-a="settings">Open settings</button>';let h='';
+ const setb=' <button data-a="settings">Open settings</button>';let h='';
  if(S.err)h=`<p class="m pd">${esc(S.msg)}${/API key/.test(S.msg)?setb:''}</p>`;
- else if(!S.q)h=`<p class="m pd">${nk?'Add a TMDB API key in Settings to search.'+setb:'Start typing to search films and series.'}</p>`;
+ else if(!S.q)h=`<p class="m pd">Start typing to search films and series.</p>`;
  else if(S.res.length)h=S.res.map(sitem).join('');
  else if(!S.busy)h=`<p class="m pd">No films or series found for \u201c${esc(S.q)}\u201d.</p>`;
  el.innerHTML=h;el.classList.toggle('stale',S.busy&&S.res.length>0)}
@@ -927,7 +936,7 @@ $('#sic').innerHTML=ICON.search;$('[data-a=closesearch]').innerHTML=ICON.x;$('#c
    1. Delete the old notes in UPD.n and write only the changes made since the last version, as short plain sentences.
    2. Change UPD.v to a new value (e.g. the date, add .2 for a second change on the same day), otherwise the popup will not show again.
    Do not add a changelog anywhere else. */
-const UPD={v:'2026-12-12.4',n:['<b>Delete account…</b> now sits right under your sync code in Settings, and Settings is wider to fit it.','Deleting your account now also removes your sync code from the server. Other devices using it stop syncing and the code can never be used again. The backup no longer contains the sync code, and the 14-day restore of the cloud copy is gone: importing the backup brings your library back in this browser, and you can create a new sync code afterwards.']};
+const UPD={v:'2026-12-12.5',n:['<b>No setup needed.</b> Search now works out of the box with a shared key. Add your own free TMDB key in Settings for faster, unlimited use.','<b>Delete account…</b> now sits right under your sync code in Settings, and Settings is wider to fit it.','Deleting your account now also removes your sync code from the server. Other devices using it stop syncing and the code can never be used again. The backup no longer contains the sync code, and the 14-day restore of the cloud copy is gone: importing the backup brings your library back in this browser, and you can create a new sync code afterwards.']};
 function showUpd(){$('#ulist').innerHTML=UPD.n.map(x=>'<li>'+x+'</li>').join('');localStorage.cjupd=UPD.v;$('#udlg').showModal()}
 setTimeout(()=>{const k=localStorage.cjupd;if(k!=UPD.v&&(k||LS('key','')))showUpd();else if(!k)localStorage.cjupd=UPD.v},700);
 function xExport(code){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'cinema-journal',version:2,...(code?{syncCode:code}:{}),titles:all(),curations:[...cur.values()],settings:{tmdbKey:LS('key',''),openIn:LS('openin',[]),theme:localStorage.th||document.documentElement.dataset.t,prefs:P}},null,1)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='cinema-journal-'+T0+'.json';x.click();URL.revokeObjectURL(u)}
