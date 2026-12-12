@@ -475,10 +475,12 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='syin'){
 /* Request gate: spaces TMDB calls at least 50 ms apart (max ~20 per second, about half of TMDB's allowance). */
 let slot=0;const gate=()=>{const n=performance.now(),at=Math.max(n,slot);slot=at+50;return at>n?new Promise(r=>setTimeout(r,at-n)):0};
 const IMG=(p,w)=>p?`https://image.tmdb.org/t/p/${w}${p}`:'',person=p=>({id:'tmdb:'+p.id,name:p.name,photo:IMG(p.profile_path,'w185')});
+/* SHARED KEY PROXY: paste your Cloudflare Worker address here (no trailing slash). */
+const TMDB_PROXY='https://cinema-journal.leaderthecapitalist.workers.dev';
 const PROVIDERS={tmdb:{
  async call(path,q={},sig){const k=LS('key',''),own=!!k,SH='The shared key is unavailable right now. Add your own TMDB API key in Settings.';
-  if(!own&&!/^https?:$/.test(location.protocol))throw Error(SH);
-  const u=own?new URL('https://api.themoviedb.org/3'+path):new URL('/api/tmdb'+path,location.origin),h={};
+  if(!own&&(!/^https?:$/.test(location.protocol)||/YOUR-WORKER/.test(TMDB_PROXY)))throw Error(SH);
+  const u=own?new URL('https://api.themoviedb.org/3'+path):new URL(TMDB_PROXY.replace(/\/+$/,'')+path),h={};
   if(own){if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k)}
   for(const a in q)u.searchParams.set(a,q[a]);
   let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
