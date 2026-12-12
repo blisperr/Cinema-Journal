@@ -297,6 +297,10 @@ dialog form[method=dialog]>button{width:100%}button:disabled{opacity:.45;cursor:
 #dlg{width:min(700px,calc(100vw - 1.5rem));max-width:none}
 .acts>[hidden]{display:none!important}
 @media(min-width:681px){#syacts .dng{margin-left:auto}}
+a.pri:hover,a.pri:focus-visible{color:var(--bg)}
+.pri:not([aria-pressed]){transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.pri:not([aria-pressed]):not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 12px -7px #0007}
+.pri:not([aria-pressed]):not(:disabled):active{transform:translateY(0);box-shadow:none;transition-duration:.05s}
 #kw{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pap);border-top:1px solid var(--acc);box-shadow:0 -8px 20px -12px #0006}#kw[hidden]{display:none}
 #kw>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.2rem;max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;font-size:.95rem}
 #kw p{margin:0;flex:1 1 22rem}#kw b{font-weight:600}#kw .swb a{text-decoration:none;display:inline-block}
@@ -478,7 +482,7 @@ const PROVIDERS={tmdb:{
   if(own){if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k)}
   for(const a in q)u.searchParams.set(a,q[a]);
   let r;for(let n=0;;n++){await gate();r=await fetch(u,{headers:h,signal:sig});if(r.status!=429||n>1)break;await new Promise(o=>setTimeout(o,1000*(+r.headers.get('Retry-After')||1)))}
-  if(!r.ok)throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
+  if(!r.ok||(!own&&!/json/.test(r.headers.get('content-type')||'')))throw Error(own?(r.status==401?'TMDB rejected the API key.':r.status==429?'TMDB is busy, try again in a moment.':'TMDB error '+r.status):(r.status==429?'The shared key is busy. Add your own TMDB API key in Settings for unlimited use.':SH));return r.json()},
  async search(q,sig){const d=await this.call('/search/multi',{query:q,include_adult:false},sig);
   return d.results.filter(x=>x.media_type=='movie'||x.media_type=='tv').map(x=>({id:x.media_type+':'+x.id,type:x.media_type,title:x.title||x.name,year:+(x.release_date||x.first_air_date||'').slice(0,4)||0,poster:IMG(x.poster_path,'w185'),rating:+(x.vote_average||0).toFixed(1),synopsis:x.overview||''}))},
  async load(id){const[type,n]=id.split(':'),tv=type=='tv';
